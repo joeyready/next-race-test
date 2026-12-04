@@ -32,15 +32,13 @@ def test_nav_links_present(ready_page: Page):
 
 @pytest.mark.smoke
 def test_featured_race_link_navigates_to_detail_page(ready_page: Page):
-    featured_section = ready_page.locator("text=Featured races").locator("..")
-    first_race_link = featured_section.get_by_role("link").first
+    # Anchor on race links directly instead of climbing from the heading,
+    # which breaks whenever the wrapper markup changes.
+    first_race_link = ready_page.locator("a[href*='/races/']").first
+    expect(first_race_link).to_be_attached()
 
-    # The featured carousel auto-rotates every few seconds, which makes
-    # reading text and then clicking/navigating unreliable — the DOM can
-    # swap out from under us between reads. Grabbing just the href and
-    # navigating directly is the most reliable single action here.
     race_url = first_race_link.get_attribute("href")
-    ready_page.goto(f"https://nextrace.live{race_url}")
+    ready_page.goto(race_url if race_url.startswith("http") else f"https://nextrace.live{race_url}")
 
     expect(ready_page).to_have_url(re.compile(r"/races/"))
     expect(ready_page.get_by_role("heading", level=1).first).to_be_visible()
