@@ -32,8 +32,10 @@ def test_nav_links_present(ready_page: Page):
 
 @pytest.mark.smoke
 def test_featured_race_link_navigates_to_detail_page(ready_page: Page):
-    # Anchor on race links directly instead of climbing from the heading,
-    # which breaks whenever the wrapper markup changes.
+        # TODO: this no longer proves the link comes from the *featured* section.
+    # It only checks that any race link on the homepage leads to a working
+    # detail page. Scope it back to the featured carousel (ideally via a
+    # data-testid on the container) so the test name is accurate again.
     first_race_link = ready_page.locator("a[href*='/races/']").first
     expect(first_race_link).to_be_attached()
 
